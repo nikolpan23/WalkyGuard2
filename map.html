@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>WalkyGuard - Safety Map</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/map.css">
+    <link rel="stylesheet" href="assets/css/road-safety.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container map-page">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-small">
+                    <img src="assets/images/chatbot_mascot.png" alt="Walky" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #ffd700;">
+                    <span>WalkyGuard</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon" onclick="refreshIncidents()" title="Refresh reports" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="btn-icon" onclick="toggleRoadHeatmap()" title="Toggle Road Safety View" id="heatmapToggle">
+                        <i class="fas fa-road"></i>
+                    </button>
+                    <button class="btn-icon" onclick="recenterMap()" title="Re-center on location" id="centerOnUserBtn">
+                        <i class="fas fa-crosshairs"></i>
+                    </button>
+                    <button class="btn-icon" onclick="toggleSearch()" title="Search location">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="btn-icon" onclick="signOut()" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="searchBox" class="search-box">
+                <form id="searchForm">
+                    <input type="text" id="searchInput" placeholder="Search for a location...">
+                    <button type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <!-- Map Container -->
+        <div id="mapContainer" class="map-container">
+            <div id="map"></div>
+            
+            <!-- Road Safety Legend -->
+            <div id="safetyLegend" class="safety-legend">
+                <div class="legend-header">
+                    <h4>Road Safety Risk</h4>
+                    <button onclick="toggleLegend()" class="legend-toggle">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="legend-content">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #dc3545;"></div>
+                        <span>Emergency (125m radius)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ff6b35;"></div>
+                        <span>High Risk - Crime/Harassment (75m)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ffd700;"></div>
+                        <span>Medium Risk - Suspicious/Lighting (65-87m)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #28a745;"></div>
+                        <span>Low Risk - Road Hazards (37m)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Map Controls -->
+            <div class="map-controls">
+            <div class="map-controls">
+                <button id="refreshBtn" class="map-control-btn" title="Refresh Incidents" onclick="refreshIncidents()">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button id="heatmapButton" class="map-control-btn" title="Toggle Heatmap">
+                    <i class="fas fa-fire"></i>
+                </button>
+                <button id="roadHeatmapButton" class="map-control-btn" title="Toggle Road Safety Data" onclick="toggleRoadHeatmap()">
+                    <i class="fas fa-road"></i>
+                </button>
+                <button id="centerOnUserBtn" class="map-control-btn" title="Center on Your Location" onclick="recenterMap()">
+                    <i class="fas fa-crosshairs"></i>
+                </button>
+                <button id="searchButton" class="map-control-btn" title="Search Location" onclick="toggleSearch()">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button id="testRoadButton" class="map-control-btn" title="Test Road Colors" onclick="generateRoadHeatmap()" style="background: #ff6b35;">
+                    <i class="fas fa-car"></i>
+                </button>
+                <button id="demoButton" class="map-control-btn" title="Force Demo Roads" onclick="createDemoRoadVisualization()" style="background: #dc3545;">
+                    <i class="fas fa-tools"></i>
+                </button>
+            </div>
+
+            <!-- Location Info Panel -->
+            <div id="locationInfoPanel" class="location-info-panel">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="map.html" class="nav-item active">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Map</span>
+            </a>
+            <a href="report.html" class="nav-item">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Report</span>
+            </a>
+            <a href="friends.html" class="nav-item">
+                <i class="fas fa-users"></i>
+                <span>Friends & SOS</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </div>
+    
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading map...</p>
+    </div>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    
+    <!-- App Scripts -->
+    <script type="module" src="assets/js/firebase-config.js?v=2025092001"></script>
+    <script src="assets/js/anonymous-username.js?v=2025092001"></script>
+    <script src="assets/js/mobile-viewport-fix.js?v=2025092001"></script>
+    <script type="module" src="assets/js/nuclear-cleanup.js?v=2025092001"></script>
+    <script src="assets/js/auto-expiry.js?v=2025092001"></script>
+    <script src="assets/js/firestore-cleanup.js?v=2025092001"></script>
+    <script src="assets/js/map.js?v=2025092001"></script>
+    <script src="assets/js/map-functions.js?v=2025092001"></script>
+    <!-- Google Maps initialization -->
+    <script>
+        // Global function to initialize map (used as callback by Google Maps API)
+        function initializeMap() {
+            console.log('Google Maps API loaded, initializing map...');
+            if (typeof initMap === 'function') {
+                // Initialize the map
+                initMap();
+                
+                // Check if we have a pending heatmap generation
+                if (window.pendingHeatmapGeneration) {
+                    console.log('Executing pending heatmap generation...');
+                    setTimeout(function() {
+                        generateRoadHeatmap();
+                    }, 1000);
+                    window.pendingHeatmapGeneration = false;
+                }
+            } else {
+                console.error('initMap function not found!');
+                document.getElementById('loadingSpinner').innerHTML = `
+                    <div class="error-message">
+                        <p>Error loading map. Please refresh the page and try again.</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Load Google Maps API asynchronously with callback and error handling
+        function loadGoogleMapsAPI() {
+            // Set a timeout to detect if the API fails to load
+            window.mapsApiTimeout = setTimeout(function() {
+                console.error('Google Maps API failed to load within timeout');
+                document.getElementById('loadingSpinner').innerHTML = `
+                    <div class="error-message">
+                        <p>Failed to load Google Maps. Please check your internet connection and try again.</p>
+                        <button onclick="window.location.reload()" class="btn-primary" style="margin-top:10px;">Reload Page</button>
+                    </div>
+                `;
+            }, 10000); // 10 second timeout
+            
+            const script = document.createElement('script');
+            script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyB5Lu4H9kcbWW8FOsaexCzr1a4dfphniQs&callback=initializeMap&libraries=places,visualization,geometry';
+            script.async = true;
+            script.defer = true;
+            
+            // Clear the timeout when the API loads successfully
+            script.onload = function() {
+                clearTimeout(window.mapsApiTimeout);
+                console.log('Google Maps API script loaded successfully');
+            };
+            
+            // Handle API loading errors
+            script.onerror = function() {
+                clearTimeout(window.mapsApiTimeout);
+                console.error('Google Maps API script failed to load');
+                document.getElementById('loadingSpinner').innerHTML = `
+                    <div class="error-message">
+                        <p>Failed to load Google Maps. Please check your internet connection and try again.</p>
+                        <button onclick="window.location.reload()" class="btn-primary" style="margin-top:10px;">Reload Page</button>
+                    </div>
+                `;
+            };
+            
+            document.head.appendChild(script);
+        }
+        
+        // Load Google Maps API after page is fully loaded
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadGoogleMapsAPI);
+        } else {
+            loadGoogleMapsAPI();
+        }
+    </script>
+</body>
+</html>

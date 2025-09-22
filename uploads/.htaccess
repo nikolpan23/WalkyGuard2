@@ -1,0 +1,13 @@
+# Allow access to all image and video files
+# Temporary configuration for testing
+
+<FilesMatch "\.(jpg|jpeg|png|gif|webp|mp4|webm|mov|avi)$">
+    Order allow,deny
+    Allow from all
+</FilesMatch>
+
+# Still prevent script execution
+<FilesMatch "\.(php|pl|py|jsp|asp|sh|cgi)$">
+    Order deny,allow
+    Deny from all
+</FilesMatch>

@@ -1,0 +1,18 @@
+{
+    "liveTracking": true,
+    "anonymousReporting": false,
+    "dataSharing": true,
+    "safetyAlerts": true,
+    "sosVibration": true,
+    "friendRequests": true,
+    "showAllIncidents": true,
+    "autoCenterMap": true,
+    "mapTheme": "standard",
+    "darkMode": false,
+    "appLanguage": "en",
+    "sosCountdown": 5,
+    "autoCallEmergency": false,
+    "shareLocationSOS": true,
+    "appLock": false,
+    "biometricAuth": false
+}

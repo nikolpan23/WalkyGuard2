@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WalkyGuard - Friends & SOS</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/friends.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Friends & SOS</h1>
+            </div>
+        </header>
+
+        <div class="friends-container">
+            <!-- SOS Emergency Button -->
+            <div class="sos-section">
+                <div class="sos-button-container">
+                    <button id="sosButton" class="sos-button" onclick="triggerSOS()">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>EMERGENCY SOS</span>
+                    </button>
+                    <p class="sos-description">Press and hold for 3 seconds to send emergency alert</p>
+                </div>
+            </div>
+
+            <!-- Location Sharing -->
+            <div class="section">
+                <div class="section-header">
+                    <h3>Live Location</h3>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="locationToggle" onchange="toggleLocationSharing()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <p class="section-description">Share your real-time location with emergency contacts while walking</p>
+            </div>
+
+            <!-- Emergency Contacts -->
+            <div class="section">
+                <div class="section-header">
+                    <h3>Emergency Contacts</h3>
+                    <button class="btn-add" onclick="showAddContact()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                
+                <div id="contactsList" class="contacts-list">
+                    <!-- Contacts will be loaded here -->
+                </div>
+
+                <div id="addContactForm" class="add-contact-form hidden">
+                    <h4>Add Emergency Contact</h4>
+                    <div class="form-group">
+                        <input type="text" id="contactName" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" id="contactPhone" placeholder="Phone Number" required>
+                    </div>
+                    <div class="form-group">
+                        <select id="contactRelation">
+                            <option value="">Select Relationship</option>
+                            <option value="family">Family Member</option>
+                            <option value="friend">Friend</option>
+                            <option value="colleague">Colleague</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="cancelAddContact()">Cancel</button>
+                        <button type="button" class="btn-primary" onclick="addContact()">Add Contact</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SOS Settings -->
+            <div class="section">
+                <h3>SOS Settings</h3>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Sound Alert</span>
+                        <small>Play loud alarm when SOS is triggered</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="soundAlert" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Vibration</span>
+                        <small>Vibrate device when SOS is triggered</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="vibrationAlert" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Notify Nearby Users</span>
+                        <small>Alert verified users in the area</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="notifyNearby">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="map.html" class="nav-item">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Map</span>
+            </a>
+            <a href="report.html" class="nav-item">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Report</span>
+            </a>
+            <a href="friends.html" class="nav-item active">
+                <i class="fas fa-users"></i>
+                <span>Friends & SOS</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- SOS Confirmation Modal -->
+    <div id="sosModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Emergency SOS</h3>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to send an emergency alert to all your contacts?</p>
+                <div class="countdown">
+                    <span id="countdown">5</span>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="cancelSOS()">Cancel</button>
+                <button class="btn-danger" onclick="confirmSOS()">Send Alert</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    
+    <!-- App Scripts -->
+    <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/friends.js"></script>
+</body>
+</html>

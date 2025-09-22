@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WalkyGuard - Settings</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/settings.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Settings</h1>
+            </div>
+        </header>
+
+        <div class="settings-container">
+            <!-- Profile Section -->
+            <div class="section">
+                <h3>Profile</h3>
+                <div class="profile-info">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="profile-details">
+                        <h4 id="userName">John Doe</h4>
+                        <p id="userEmail">john.doe@example.com</p>
+                        <button class="btn-edit" onclick="editProfile()">Edit Profile</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Privacy & Safety -->
+            <div class="section">
+                <h3>Privacy & Safety</h3>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Your Anonymous Username</span>
+                        <small id="anonymousUsernameDisplay">Loading...</small>
+                    </div>
+                    <button class="btn-secondary" onclick="refreshAnonymousUsername()">
+                        <i class="fas fa-refresh"></i> Generate New
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Show Real Name to Friends</span>
+                        <small>Friends can see your real name instead of anonymous username</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showRealNameToFriends" onchange="savePrivacySettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Live Location Tracking</span>
+                        <small>Allow app to track your location while walking</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="liveTracking" checked onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Anonymous Reporting</span>
+                        <small>All your reports use anonymous username for safety</small>
+                    </div>
+                    <div class="setting-value">
+                        <span style="color: #28a745; font-weight: 500;">
+                            <i class="fas fa-check"></i> Always Enabled
+                        </span>
+                        <small style="display: block; color: #666; margin-top: 4px;">
+                            This protects your identity when reporting incidents
+                        </small>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Data Sharing</span>
+                        <small>Share anonymous safety data to improve community safety</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="dataSharing" checked onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="section">
+                <h3>Notifications</h3>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Safety Alerts</span>
+                        <small>Get notified about incidents in your area</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="safetyAlerts" checked onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>SOS Vibration</span>
+                        <small>Vibrate device for SOS confirmations</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="sosVibration" checked onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Friend Requests</span>
+                        <small>Receive notifications for friend requests</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="friendRequests" checked onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Map Settings -->
+            <div class="section">
+                <h3>Map Settings</h3>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Show All Incidents</span>
+                        <small>Display all reported incidents on the map</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showAllIncidents" checked onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Auto-Center Map</span>
+                        <small>Automatically center map on your location</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoCenterMap" checked onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-text">
+                        <span>Map Theme</span>
+                        <select id="mapTheme" onchange="saveSettings()">
+                            <option value="standard">Standard</option>
+                            <option value="satellite">Satellite</option>
+                            <option value="hybrid">Hybrid</option>
+                            <option value="terrain">Terrain</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- App Settings -->
+            <div class="section">
+                <h3>App Settings</h3>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Dark Mode</span>
+                        <small>Use dark theme for better night visibility</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="darkMode" onchange="toggleDarkMode()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-text">
+                        <span>Language</span>
+                        <select id="appLanguage" onchange="saveSettings()">
+                            <option value="en">English</option>
+                            <option value="es">Español</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Settings -->
+            <div class="section">
+                <h3>Emergency Settings</h3>
+                <div class="setting-item">
+                    <div class="setting-text">
+                        <span>SOS Countdown Duration</span>
+                        <select id="sosCountdown" onchange="saveSettings()">
+                            <option value="3">3 seconds</option>
+                            <option value="5" selected>5 seconds</option>
+                            <option value="10">10 seconds</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Auto-Call Emergency Services</span>
+                        <small>Automatically call emergency services after SOS activation</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoCallEmergency" onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Send Location to Contacts</span>
+                        <small>Share your location with emergency contacts during SOS</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="shareLocationSOS" checked onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="section">
+                <h3>Security & Privacy</h3>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>App Lock</span>
+                        <small>Require PIN to open the app</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="appLock" onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span>Biometric Authentication</span>
+                        <small>Use fingerprint or face unlock</small>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="biometricAuth" onchange="saveSettings()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <button class="btn-secondary" onclick="changePassword()">
+                        <i class="fas fa-key"></i> Change Password
+                    </button>
+                </div>
+            </div>
+
+            <!-- Data Management -->
+            <div class="section">
+                <h3>Data Management</h3>
+                <div class="data-actions">
+                    <button class="btn-secondary" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export My Data
+                    </button>
+                    <button class="btn-secondary" onclick="clearCache()">
+                        <i class="fas fa-broom"></i> Clear Cache
+                    </button>
+                    <button class="btn-danger" onclick="deleteAccount()">
+                        <i class="fas fa-trash"></i> Delete Account
+                    </button>
+                </div>
+            </div>
+
+            <!-- About & Legal -->
+            <div class="section">
+                <h3>About & Legal</h3>
+                <div class="about-actions">
+                    <button class="btn-link" onclick="showAppInfo()">
+                        <i class="fas fa-info-circle"></i> App Information
+                    </button>
+                    <button class="btn-link" onclick="showPrivacyPolicy()">
+                        <i class="fas fa-shield-alt"></i> Privacy Policy
+                    </button>
+                    <button class="btn-link" onclick="showTerms()">
+                        <i class="fas fa-file-contract"></i> Terms of Service
+                    </button>
+                    <button class="btn-link" onclick="showSupport()">
+                        <i class="fas fa-life-ring"></i> Support & Help
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sign Out -->
+            <div class="section">
+                <button class="btn-signout" onclick="signOut()">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="map.html" class="nav-item">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Map</span>
+            </a>
+            <a href="report.html" class="nav-item">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Report</span>
+            </a>
+            <a href="friends.html" class="nav-item">
+                <i class="fas fa-users"></i>
+                <span>Friends & SOS</span>
+            </a>
+            <a href="settings.html" class="nav-item active">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Profile</h3>
+                <button class="modal-close" onclick="closeEditProfile()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="editName">Full Name</label>
+                    <input type="text" id="editName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEmail">Email Address</label>
+                    <input type="email" id="editEmail" placeholder="Enter your email address" required>
+                </div>
+                <div class="form-group">
+                    <label for="editPhone">Phone Number</label>
+                    <input type="tel" id="editPhone" placeholder="Enter your phone number">
+                </div>
+                <div class="form-group">
+                    <label for="editEmergencyContact">Emergency Contact</label>
+                    <input type="tel" id="editEmergencyContact" placeholder="Emergency contact number">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeEditProfile()">Cancel</button>
+                <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    
+    <!-- App Scripts -->
+    <script src="assets/js/firebase-config.js?v=2025072902"></script>
+    <script src="assets/js/anonymous-username.js?v=2025072902"></script>
+    <script src="assets/js/settings.js?v=2025072902"></script>
+</body>
+</html>

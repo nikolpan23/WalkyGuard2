@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WalkyGuard - Pedestrian Safety App</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <h1>WalkyGuard</h1>
+                </div>
+                <p class="tagline">Your Safe Walking Companion</p>
+            </div>
+
+            <!-- Welcome Back Section (hidden by default) -->
+            <div id="welcomeSection" class="welcome-section hidden">
+                <h2>Welcome Back!</h2>
+                <p>You're successfully signed in.</p>
+                <div class="welcome-actions">
+                    <a href="map.html" class="btn-primary">
+                        <i class="fas fa-map-marked-alt"></i>
+                        Go to Map
+                    </a>
+                    <a href="report.html" class="btn-secondary">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Report Incident
+                    </a>
+                    <button onclick="signOutFromWelcome()" class="btn-outline">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form active">
+                <h2>Welcome Back</h2>
+                
+                <!-- Google Sign-in Button -->
+                <button type="button" class="btn-google" onclick="signInWithGoogle()">
+                    <i class="fab fa-google"></i>
+                    Sign in with Google
+                </button>
+                
+                <div class="divider">
+                    <span>or</span>
+                </div>
+                
+                <!-- Email/Password Form -->
+                <form onsubmit="handleLogin(event)">
+                    <div class="input-group">
+                        <input type="email" id="loginEmail" placeholder="Email" required>
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="password" id="loginPassword" placeholder="Password" required>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <span class="btn-text">Login</span>
+                        <span class="btn-loading hidden">
+                            <i class="fas fa-spinner fa-spin"></i> Signing in...
+                        </span>
+                    </button>
+                </form>
+                
+                <div class="auth-links">
+                    <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+                    <a href="#" onclick="showRegister()">Don't have an account? Sign Up</a>
+                </div>
+                
+                <div class="quick-access">
+                    <p>Need to report an incident quickly?</p>
+                    <a href="report.html" class="btn-secondary">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Report Incident (Anonymous)
+                    </a>
+                </div>
+                
+                <!-- Messages -->
+                <div id="authMessages"></div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="auth-form">
+                <h2>Create Account</h2>
+                
+                <!-- Google Sign-up Button -->
+                <button type="button" class="btn-google" onclick="signInWithGoogle()">
+                    <i class="fab fa-google"></i>
+                    Sign up with Google
+                </button>
+                
+                <div class="divider">
+                    <span>or</span>
+                </div>
+                
+                <!-- Email/Password Form -->
+                <form onsubmit="handleRegister(event)">
+                    <div class="input-group">
+                        <input type="email" id="registerEmail" placeholder="Email" required>
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="password" id="registerPassword" placeholder="Password" required minlength="6">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    
+                    <div id="passwordStrength" class="password-strength"></div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <span class="btn-text">Create Account</span>
+                        <span class="btn-loading hidden">
+                            <i class="fas fa-spinner fa-spin"></i> Creating account...
+                        </span>
+                    </button>
+                </form>
+                
+                <div class="auth-links">
+                    <a href="#" onclick="showLogin()">Already have an account? Login</a>
+                </div>
+                
+                <!-- Messages -->
+                <div id="authMessages"></div>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <div id="forgotForm" class="auth-form">
+                <h2>Reset Password</h2>
+                <p>Enter your email address and we'll send you a link to reset your password.</p>
+                
+                <form onsubmit="handleForgotPassword(event)">
+                    <div class="input-group">
+                        <input type="email" id="forgotEmail" placeholder="Email" required>
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <span class="btn-text">Send Reset Link</span>
+                        <span class="btn-loading hidden">
+                            <i class="fas fa-spinner fa-spin"></i> Sending...
+                        </span>
+                    </button>
+                </form>
+                
+                <div class="auth-links">
+                    <a href="#" onclick="showLogin()">Back to Login</a>
+                </div>
+                
+                <!-- Messages -->
+                <div id="authMessages"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    
+    <!-- App Scripts -->
+    <script src="assets/js/firebase-config-enhanced.js?v=2025072902"></script>
+    <script src="assets/js/anonymous-username.js?v=2025072902"></script>
+    <script src="assets/js/auth.js?v=2025072902"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules for WalkyGuard
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Reports media uploads - allow authenticated users to upload and read
+    match /reports/{allPaths=**} {
+      allow read: if true; // Allow public read for evidence viewing
+      allow write: if request.auth != null 
+                   && request.auth.uid != null
+                   // Ensure file size limits (50MB max)
+                   && request.resource.size < 50 * 1024 * 1024
+                   // Allow common media types
+                   && (request.resource.contentType.matches('image/.*') 
+                       || request.resource.contentType.matches('video/.*')
+                       || request.resource.contentType.matches('audio/.*'));
+    }
+    
+    // User profile pictures and personal media
+    match /users/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null 
+                         && request.auth.uid == userId
+                         // File size limit for user files (10MB max)
+                         && request.resource.size < 10 * 1024 * 1024;
+    }
+    
+    // Public media that can be read by anyone
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.resource.size < 10 * 1024 * 1024;
+    }
+    
+    // Temporary rule for development - allow uploads for authenticated users
+    match /{allPaths=**} {
+      allow read: if true; // Allow reading all files
+      allow write: if request.auth != null; // Allow authenticated uploads
+    }
+  }
+}

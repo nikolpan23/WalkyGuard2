@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WalkyGuard - Report Incident</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/report.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container report-page">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <button class="btn-back" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Report Incident</h1>
+                <div class="user-info">
+                    <span class="user-label">Reporting as:</span>
+                    <span id="reporterUsername" class="username">Loading...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Report Chatbot Container -->
+        <div class="chatbot-container">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="bot-avatar">
+                    <img src="assets/images/chatbot_mascot.png" alt="Walky" class="chatbot-profile-header">
+                </div>
+                <div class="bot-info">
+                    <h3>Walky Assistant</h3>
+                    <p class="bot-status">Online • Ready to help</p>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chatMessages" class="chat-messages">
+                <div class="message bot-message">
+                    <div class="message-avatar">
+                        <img src="assets/images/chatbot_mascot.png" alt="Walky" class="chatbot-profile">
+                    </div>
+                    <div class="message-content">
+                        <p>Hi! I'm Walky your Safety Assistant. I'm here to help you report a safety incident quickly and easily.</p>
+                        <p>Let's start - what type of incident would you like to report?</p>
+                    </div>
+                </div>
+                
+                <!-- Initial Options -->
+                <div class="message bot-message">
+                    <div class="message-avatar">
+                        <img src="assets/images/chatbot_mascot.png" alt="Walky" class="chatbot-profile">
+                    </div>
+                    <div class="message-content">
+                        <div class="quick-options">
+                            <button class="option-btn" onclick="selectIncidentType('suspicious')">
+                                <i class="fas fa-eye"></i>
+                                Suspicious Activity
+                            </button>
+                            <button class="option-btn" onclick="selectIncidentType('lighting')">
+                                <i class="fas fa-lightbulb"></i>
+                                Poor Lighting
+                            </button>
+                            <button class="option-btn" onclick="selectIncidentType('harassment')">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Street Harassment
+                            </button>
+                            <button class="option-btn" onclick="selectIncidentType('road')">
+                                <i class="fas fa-road"></i>
+                                Unsafe Road Conditions
+                            </button>
+                            <button class="option-btn" onclick="selectIncidentType('other')">
+                                <i class="fas fa-ellipsis-h"></i>
+                                Other Safety Concern
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <div class="chat-input-area">
+                <div id="quickReplies" class="quick-replies hidden">
+                    <!-- Dynamic quick reply buttons will appear here -->
+                </div>
+                
+                <div class="input-container hidden">
+                    <input type="text" id="chatInput" placeholder="Type your message..." disabled>
+                    <button id="sendBtn" onclick="sendMessage()" disabled>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Media Upload Section (Hidden initially) -->
+            <div id="mediaUploadSection" class="media-upload-section hidden">
+                <div class="upload-options">
+                    <button type="button" class="upload-option" onclick="triggerPhotoUpload()">
+                        <i class="fas fa-camera"></i>
+                        <span>Add Photo</span>
+                    </button>
+                    <button type="button" class="upload-option" onclick="triggerVideoUpload()">
+                        <i class="fas fa-video"></i>
+                        <span>Add Video</span>
+                    </button>
+                    <button type="button" class="upload-option" onclick="recordVoiceNote()">
+                        <i class="fas fa-microphone"></i>
+                        <span>Voice Note</span>
+                    </button>
+                    <button type="button" class="upload-option" onclick="skipEvidence()">
+                        <i class="fas fa-forward"></i>
+                        <span>Skip</span>
+                    </button>
+                </div>
+                <input type="file" id="photoUpload" accept="image/*" multiple style="display: none;">
+                <input type="file" id="videoUpload" accept="video/*" multiple style="display: none;">
+                <div id="uploadedMedia" class="uploaded-media"></div>
+                
+                <!-- Continue button for after uploading media -->
+                <div class="media-actions" style="margin-top: 1rem; text-align: center;">
+                    <button type="button" class="btn-continue-media" onclick="continueAfterMedia()" style="background: #667eea; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 500; cursor: pointer;">
+                        <i class="fas fa-arrow-right"></i>
+                        Continue
+                    </button>
+                </div>
+            </div>
+
+            <!-- Location Section (Hidden initially) -->
+            <div id="locationSection" class="location-section hidden">
+                <!-- Location Search Container -->
+                <div id="locationSearchContainer" class="location-search-container">
+                    <div class="search-input-group">
+                        <input type="text" id="locationSearchInput" placeholder="Search for a location (e.g., Central Park, NYC)" class="location-search-input">
+                        <button onclick="searchLocationManually()" class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <button onclick="useCurrentLocationQuick()" class="current-location-btn" title="Use current location">
+                            <i class="fas fa-crosshairs"></i>
+                        </button>
+                    </div>
+                    <div class="search-hint">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Type an address, landmark, or area name, or use current location</span>
+                    </div>
+                </div>
+                
+                <div class="location-preview">
+                    <div class="location-info">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="locationText">Detecting your location...</span>
+                    </div>
+                    <button onclick="editLocation()" class="edit-location-btn">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </div>
+                <div class="location-map" id="locationMap"></div>
+            </div>
+
+            <!-- Submit Section (Hidden initially) -->
+            <div id="submitSection" class="submit-section hidden">
+                <div class="report-summary">
+                    <h4>Report Summary</h4>
+                    <div id="reportSummary"></div>
+                </div>
+                <div class="submit-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="anonymousReport">
+                        <span class="checkmark"></span>
+                        Submit anonymously
+                    </label>
+                    <button class="btn-submit-final" onclick="submitReport()">
+                        <i class="fas fa-paper-plane"></i>
+                        Submit Report
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="map.html" class="nav-item">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Map</span>
+            </a>
+            <a href="report.html" class="nav-item active">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Report</span>
+            </a>
+            <a href="friends.html" class="nav-item">
+                <i class="fas fa-users"></i>
+                <span>Friends & SOS</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </div>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    
+    <!-- Firebase v9 Modular SDK for CORS-free uploads -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+        import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js';
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtxJnrIZAJrsDyDNfyQz1FHcBQlc_5wKA",
+            authDomain: "walkyguard.firebaseapp.com",
+            projectId: "walkyguard",
+            storageBucket: "walkyguard.appspot.com",
+            messagingSenderId: "69249378368",
+            appId: "1:69249378368:web:20e588cbb57a04d6add7a5",
+            measurementId: "G-P05TLXPEJP"
+        };
+
+        // Initialize Firebase v9
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const storage = getStorage(app);
+
+        // Make available globally for report.js
+        window.firebaseV9 = { app, auth, storage };
+        window.currentUserV9 = null;
+
+        // Enhanced Firebase v9 upload function with CORS fallback
+        window.uploadToFirebaseV9 = async function(file) {
+            console.log('🔥 Firebase v9 upload starting for:', file.name);
+            
+            try {
+                // Ensure authentication
+                if (!window.currentUserV9) {
+                    console.log('🔐 Authenticating with Firebase v9...');
+                    const userCredential = await signInAnonymously(auth);
+                    window.currentUserV9 = userCredential.user;
+                    console.log('✅ Firebase v9 anonymous authentication successful:', window.currentUserV9.uid);
+                }
+
+                // Create storage reference
+                const timestamp = Date.now();
+                const fileExt = file.name.split('.').pop();
+                const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+                const fileName = `evidence_${timestamp}_${sanitizedName}`;
+                const storageRef = ref(storage, `reports/${fileName}`);
+
+                console.log('📁 Firebase v9 storage reference created:', fileName);
+                
+                // Get token for custom auth header
+                const token = await window.currentUserV9.getIdToken();
+
+                // First try: Use the PHP proxy upload method to avoid CORS issues
+                try {
+                    console.log('🔄 Attempting PHP proxy upload to avoid CORS...');
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('path', `reports/${fileName}`);
+                    formData.append('token', token);
+                    
+                    const response = await fetch('api/media/upload.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.success && result.downloadURL) {
+                            console.log('✅ PHP proxy upload successful!', result);
+                            return {
+                                url: result.downloadURL,
+                                path: `reports/${fileName}`,
+                                name: fileName,
+                                size: file.size,
+                                contentType: file.type,
+                                method: 'PHP_PROXY'
+                            };
+                        }
+                    }
+                    console.log('⚠️ PHP proxy upload failed, falling back to direct upload');
+                } catch (proxyError) {
+                    console.log('⚠️ PHP proxy error:', proxyError);
+                }
+                
+                // Second try: Use direct upload with enhanced metadata
+                console.log('🔄 Attempting direct Firebase Storage upload...');
+                
+                // Add custom metadata to help with CORS handling
+                const metadata = {
+                    contentType: file.type || 'application/octet-stream',
+                    customMetadata: {
+                        'uploaded-by': window.currentUserV9.uid,
+                        'upload-timestamp': timestamp.toString(),
+                        'filename': sanitizedName
+                    },
+                    cacheControl: 'public,max-age=31536000'
+                };
+                
+                // Use resumable upload with enhanced error handling
+                const uploadTask = uploadBytesResumable(storageRef, file, metadata);
+
+                return new Promise((resolve, reject) => {
+                    uploadTask.on('state_changed',
+                        (snapshot) => {
+                            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                            console.log(`📊 Firebase v9 upload progress: ${progress.toFixed(1)}%`);
+                            
+                            // Update UI progress
+                            if (window.updateUploadProgress) {
+                                window.updateUploadProgress(progress);
+                            }
+                        },
+                        (error) => {
+                            console.error('❌ Firebase v9 upload error:', error);
+                            console.error('Error code:', error.code);
+                            console.error('Error message:', error.message);
+                            
+                            // If we got a CORS error, fall back to the final method
+                            if (error.code === 'storage/unknown' || 
+                                error.message.includes('CORS') || 
+                                error.message.includes('access control')) {
+                                console.log('⚠️ CORS issue detected, falling back to File API upload...');
+                                uploadViaFileReader(file, token, fileName)
+                                    .then(resolve)
+                                    .catch(reject);
+                            } else {
+                                reject(error);
+                            }
+                        },
+                        async () => {
+                            try {
+                                console.log('✅ Firebase v9 upload complete!');
+                                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                                console.log('🔗 Firebase v9 download URL obtained:', downloadURL);
+                                
+                                resolve({
+                                    url: downloadURL,
+                                    path: uploadTask.snapshot.ref.fullPath,
+                                    name: fileName,
+                                    size: file.size,
+                                    contentType: file.type,
+                                    method: 'FIREBASE_V9'
+                                });
+                            } catch (urlError) {
+                                console.error('❌ Error getting download URL:', urlError);
+                                reject(urlError);
+                            }
+                        }
+                    );
+                });
+
+            } catch (error) {
+                console.error('❌ Firebase v9 upload failed:', error);
+                throw error;
+            }
+        };
+        
+        // Final fallback method using FileReader API
+        async function uploadViaFileReader(file, token, fileName) {
+            return new Promise((resolve, reject) => {
+                console.log('🔄 Attempting FileReader upload fallback...');
+                
+                const reader = new FileReader();
+                
+                reader.onload = async (e) => {
+                    try {
+                        const base64Data = e.target.result.split(',')[1];
+                        const formData = new FormData();
+                        formData.append('file_data', base64Data);
+                        formData.append('file_name', fileName);
+                        formData.append('content_type', file.type);
+                        formData.append('token', token);
+                        
+                        const response = await fetch('api/media/base64_upload.php', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        
+                        if (response.ok) {
+                            const result = await response.json();
+                            if (result.success) {
+                                console.log('✅ FileReader upload successful!');
+                                resolve({
+                                    url: result.downloadURL || result.url,
+                                    path: result.path || `reports/${fileName}`,
+                                    name: fileName,
+                                    size: file.size,
+                                    contentType: file.type,
+                                    method: 'FILE_READER'
+                                });
+                            } else {
+                                throw new Error(result.error || 'Upload failed');
+                            }
+                        } else {
+                            throw new Error(`Server error: ${response.status}`);
+                        }
+                    } catch (err) {
+                        console.error('❌ FileReader upload failed:', err);
+                        reject(err);
+                    }
+                };
+                
+                reader.onerror = (error) => {
+                    console.error('❌ FileReader error:', error);
+                    reject(error);
+                };
+                
+                // Read the file as data URL
+                reader.readAsDataURL(file);
+            });
+        };
+
+        // Auth state observer for v9
+        onAuthStateChanged(auth, (user) => {
+            window.currentUserV9 = user;
+            if (user) {
+                console.log('✅ Firebase v9 user authenticated:', user.uid);
+            } else {
+                console.log('❌ Firebase v9 user not authenticated');
+            }
+        });
+
+        console.log('🔥 Firebase v9 modular SDK initialized successfully');
+    </script>
+    
+    <!-- App Scripts -->
+    <script src="assets/js/firebase-config-enhanced.js?v=2025090501"></script>
+    <script src="assets/js/anonymous-username.js?v=2025072902"></script>
+    <script src="assets/js/auto-expiry.js?v=2025072902"></script>
+    <script src="assets/js/firestore-cleanup.js?v=2025072902"></script>
+    <script src="assets/js/upload-fallback.js?v=2025090501"></script>
+    <script src="assets/js/report.js?v=2025090501"></script>
+    <!-- Google Maps API - Trying the other key -->
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB5Lu4H9kcbWW8FOsaexCzr1a4dfphniQs&libraries=places&callback=initReportMap"></script>
+</body>
+</html>

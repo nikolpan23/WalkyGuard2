@@ -1,0 +1,32 @@
+/* Road Safety Visualization Styles */
+
+/* CSS Variables for road styling - these will be set via JavaScript */
+:root {
+    --road-color: #dc3545;
+    --road-width: 10px;
+    --road-opacity: 1.0;
+    --node-color: #dc3545;
+    --node-size: 20px;
+}
+
+/* Override Google Maps road styles */
+.road-heatmap-layer {
+    stroke: var(--road-color) !important;
+    stroke-width: var(--road-width) !important;
+    stroke-opacity: var(--road-opacity) !important;
+}
+
+.road-node {
+    fill: var(--node-color) !important;
+    stroke: var(--node-color) !important;
+}
+
+/* Style the legend to match our visualization */
+.legend-color {
+    background-color: var(--road-color) !important;
+}
+
+/* Safety Legend - force all colors to be the same */
+.safety-legend.visible .legend-item .legend-color {
+    background-color: #dc3545 !important;
+}
